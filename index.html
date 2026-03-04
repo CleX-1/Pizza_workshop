@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flavorless Pomodoro</title>
+</head>
+<body>
+    <center>
+        <marquee scrollamount="10">🔥 WORK HARDER... PIZZA IS WAITING... 🔥</marquee>
+        <h1>🍅 Flavorless Pomodoro 🍅</h1>
+        <p>Current Session Progress:</p>
+        <progress id="timerProgress" value="1500" max="1500"></progress>
+        <h2 id="timerDisplay">25:00</h2>
+        <button onclick="startTimer()">START</button>
+        <button onclick="pauseTimer()">PAUSE</button>
+        <button onclick="resetTimer()">RESET</button>
+        <hr>
+        <details>
+            <summary>How to use </summary>
+            <p>1. Press <strong>Start</strong> to begin a 25-minute work session.</p>
+            <p>2. Use <kbd>Ctrl</kbd> + <kbd>R</kbd> to refresh if it breaks (it won't).</p>
+            <p>3. When the bar hits zero, you get a break!</p>
+        </details>
+        <br>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Session #</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="logBody">
+                </tbody>
+        </table>
+        <br>
+        <p><small>Alarm Sound:</small></p>
+			<audio id="alarm" controls src="audio.mp3"></audio>
+        <dialog id="pizzaModal">
+            <h2>🍕 PIZZA TIME! 🍕</h2>
+            <p>You finished a session. Go eat something flavorless.</p>
+            <button onclick="document.getElementById('pizzaModal').close()">Back to Work</button>
+        </dialog>
+    </center>
+    <script>
+        let timeLeft = 1500;
+        let timerId = null;
+        let sessionCount = 0;
+        const display = document.getElementById('timerDisplay');
+        const progress = document.getElementById('timerProgress');
+        const logBody = document.getElementById('logBody');
+        const modal = document.getElementById('pizzaModal');
+        const alarm = document.getElementById('alarm');
+        function updateDisplay() {
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            display.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            progress.value = timeLeft;
+        }
+        function startTimer() {
+            if (timerId) return;
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    completeSession();
+                }
+            }, 1000);
+        }
+        function pauseTimer() {
+            clearInterval(timerId);
+            timerId = null;
+        }
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = 1500;
+            updateDisplay();
+        }
+        function completeSession() {
+            sessionCount++;
+            alarm.play();
+            modal.showModal();
+            let row = logBody.insertRow();
+            row.insertCell(0).innerText = sessionCount;
+            row.insertCell(1).innerText = "Work Session";
+            row.insertCell(2).innerText = "✅ Done";
+        }
+    </script>
+</body>
+</html>
